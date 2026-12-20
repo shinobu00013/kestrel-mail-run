@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel Mail Run — a gust-lane courier flight</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0b1622; color: #f3e9d2;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+  }
+  header {
+    width: min(1280px, 100%); padding: 10px 18px 6px;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  }
+  header h1 { font-size: 22px; letter-spacing: .14em; font-weight: 800; color: #ffd98a; }
+  header h1 span { color: #9fd8e8; }
+  header p { font-size: 13px; color: #b9c9d4; text-align: right; }
+  #stage { position: relative; width: min(1280px, 100%); }
+  canvas#view {
+    display: block; width: 100%; aspect-ratio: 1280 / 800; height: auto;
+    background: #87b7c9; border-top: 2px solid #274b5c; border-bottom: 2px solid #274b5c;
+  }
+  .panel {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none; padding: 24px;
+  }
+  .card {
+    background: rgba(8, 22, 34, .88); border: 1px solid #d9a84e; border-radius: 14px;
+    box-shadow: 0 18px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,217,138,.15);
+    padding: 26px 34px; max-width: 640px; text-align: center; pointer-events: auto;
+  }
+  .card h2 { font-size: 34px; letter-spacing: .1em; color: #ffd98a; margin-bottom: 4px; }
+  .card h3 { font-size: 15px; font-weight: 600; color: #9fd8e8; letter-spacing: .22em; margin-bottom: 14px; }
+  .card p { font-size: 15px; line-height: 1.55; color: #e8ddc4; margin-bottom: 12px; }
+  .card .keys { display: grid; grid-template-columns: auto auto; gap: 4px 18px; justify-content: center;
+    font-size: 14px; margin: 14px 0; text-align: left; }
+  .card .keys b { color: #ffd98a; font-family: ui-monospace, Consolas, monospace; font-weight: 700; text-align: right; }
+  .card button {
+    font: inherit; font-size: 17px; font-weight: 800; letter-spacing: .08em; cursor: pointer;
+    background: linear-gradient(#f4c95d, #d9a84e); color: #2a1c05; border: 0; border-radius: 9px;
+    padding: 12px 34px; margin-top: 8px;
+  }
+  .card button:hover { filter: brightness(1.08); }
+  .card .stats { display: flex; gap: 26px; justify-content: center; margin: 16px 0 6px; }
+  .card .stats div b { display: block; font-size: 30px; color: #ffd98a; }
+  .card .stats div span { font-size: 11px; letter-spacing: .18em; color: #9fb6c2; text-transform: uppercase; }
+  .card .stars { font-size: 34px; color: #ffd98a; letter-spacing: .2em; }
+  #titlePanel { justify-content: flex-start; padding-left: 44px; }
+  .hidden { display: none !important; }
+  footer { width: min(1280px, 100%); padding: 8px 18px 14px; font-size: 13px; color: #8fa6b3;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer b { color: #d9c491; }
+</style>
+</head>
+<body>
+<header>
+  <h1>KESTREL <span>MAIL RUN</span></h1>
+  <p>Dawn courier over the flooded delta — ride the gust lanes, thread the rings, drop the mail.</p>
+</header>
+<div id="stage">
+  <canvas id="view" width="1280" height="800"></canvas>
+
+  <div class="panel" id="titlePanel">
+    <div class="card">
+      <h2>KESTREL MAIL RUN</h2>
+      <h3>GUST-LANE COURIER OF THE FLOODED DELTA</h3>
+      <p>Ten villages wait for their mail before the sun climbs. Thread each golden ring,
+         and stay inside the pale <b>gust lanes</b> between them — the tailwind charges your
+         score multiplier up to &times;5. Drop a capsule on each glowing dock for bonus pay.
+         Mind the crosswind: it stiffens with every delivery.</p>
+      <div class="keys">
+        <b>&larr; &rarr; / A D</b><span>bank and turn</span>
+        <b>&uarr; &darr;</b><span>climb / dive (mouse steers too)</span>
+        <b>W / S</b><span>throttle up / down</span>
+        <b>SPACE</b><span>drop a mail capsule</span>
+        <b>P</b><span>pause</span>
+        <b>M</b><span>sound on / off</span>
+      </div>
+      <button id="startBtn" type="button">TAKE OFF</button>
+      <p style="margin-top:10px;font-size:13px;color:#9fb6c2">or press Enter — 4 minutes of dawn light</p>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="endPanel">
+    <div class="card">
+      <h2 id="endTitle">ROUTE COMPLETE</h2>
+      <h3 id="endSub">THE DELTA WAKES</h3>
+      <div class="stars" id="endStars">&#9733;&#9733;&#9733;</div>
+      <div class="stats">
+        <div><b id="endScore">0</b><span>score</span></div>
+        <div><b id="endRings">0/10</b><span>rings</span></div>
+        <div><b id="endDrops">0</b><span>docks hit</span></div>
+        <div><b id="endBest">0</b><span>best</span></div>
+      </div>
+      <p id="endNote"></p>
+      <button id="againBtn" type="button">FLY AGAIN</button>
+      <p style="margin-top:10px;font-size:13px;color:#9fb6c2">or press R</p>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="pausePanel">
+    <div class="card">
+      <h2>PAUSED</h2>
+      <p>The kestrel circles, waiting. Press P to resume the run.</p>
+    </div>
+  </div>
+</div>
+<footer>
+  <span><b>Goal:</b> 10 rings + dock drops before the timer ends. Gust lanes charge &times;5.</span>
+  <span><b>Watch:</b> altitude, airspeed and heading on the lit instruments, bottom left.</span>
+</footer>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
